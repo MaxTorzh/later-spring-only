@@ -32,7 +32,8 @@ public class FakeUserRepository implements UserRepository {
         User fakeUser = new User();
         fakeUser.setId(id);
         fakeUser.setEmail("mail" + id + "@example.com");
-        fakeUser.setName("Akakiy Akakievich #" + id);
+        fakeUser.setFirstName("Akakiy #" + id);
+        fakeUser.setLastName("Akakievich #" + id);
         return fakeUser;
     }
 }
