@@ -1,12 +1,12 @@
 package ru.practicum.item;
 
+import org.springframework.data.jpa.repository.JpaRepository;
+
 import java.util.List;
 
-public interface ItemRepository {
+public interface ItemRepository extends JpaRepository<Item, Long> {
 
-    List<Item> findUserId(long userId);
-
-    Item save(Item item);
+    List<Item> findByUserId(long userId);
 
     void deleteByUserIdAndItemId(long userId, long itemId);
 }

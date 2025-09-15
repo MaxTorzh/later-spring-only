@@ -14,17 +14,13 @@ public class ItemController {
 
     @GetMapping
     public List<ItemDto> get(@RequestHeader("X-Later-User-id") long userId) {
-        return itemService.getItems(userId).stream()
-                .map(ItemDto::fromEntity)
-                .collect(Collectors.toList());
+        return itemService.getItems(userId);
     }
 
     @PostMapping
     public ItemDto add(@RequestHeader("X-Later-User-id") Long userId,
                     @RequestBody ItemDto dto) {
-        Item item = dto.toEntity(userId);
-        Item savedItem = itemService.addNewItem(userId, item);
-        return ItemDto.fromEntity(savedItem);
+        return itemService.addNewItem(userId, dto);
     }
 
     @DeleteMapping("/{itemId}")

@@ -1,63 +1,40 @@
 package ru.practicum.user;
 
-import org.springframework.stereotype.Component;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
-import java.util.function.Function;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
-@Component
-public class UserMapper implements Function<User, UserDto> {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+class UserMapper {
+    public static UserDto mapToUserDto(User user) {
+        String regDate = DateTimeFormatter
+                .ofPattern("yyyy.MM.dd hh:mm:ss")
+                .withZone(ZoneOffset.UTC)
+                .format(user.getRegistrationDate());
 
-    @Override
-    public UserDto apply(User user) {
-        if (user == null) {
-            return null;
-        }
-
-        return new UserDto(
-                user.getId(),
-                user.getFirstName(),
-                user.getLastName(),
-                user.getEmail(),
-                user.getRegistrationDate(),
-                user.getState()
-        );
+        return new UserDto(user.getId(), user.getEmail(), user.getFirstName(), user.getLastName(), regDate, user.getState());
     }
 
-    public User toUser(UserCreationDto userCreationDto) {
-        if (userCreationDto == null) {
-            return null;
+    public static List<UserDto> mapToUserDto(Iterable<User> users) {
+        List<UserDto> result = new ArrayList<>();
+
+        for (User user : users) {
+            result.add(mapToUserDto(user));
         }
 
+        return result;
+    }
+
+    public static User mapToNewUser(UserDto userDto) {
         User user = new User();
-        String[] nameParts = splitName(userCreationDto.getName());
-        user.setFirstName(nameParts[0]);
-        user.setLastName(nameParts[1]);
-        user.setEmail(userCreationDto.getEmail());
-        user.setState(userCreationDto.getState());
-
+        user.setEmail(userDto.getEmail());
+        user.setFirstName(userDto.getFirstName());
+        user.setLastName(userDto.getLastName());
+        user.setState(userDto.getState());
         return user;
-    }
-
-    public void updateUserFromDto(UserCreationDto userCreationDto, User user) {
-        if (userCreationDto == null || user == null) {
-            return;
-        }
-        String[] nameParts = splitName(userCreationDto.getName());
-        user.setFirstName(nameParts[0]);
-        user.setLastName(nameParts[1]);
-        user.setEmail(userCreationDto.getEmail());
-        user.setState(userCreationDto.getState());
-    }
-
-    private String[] splitName(String fullName) {
-        if (fullName == null || fullName.trim().isEmpty()) {
-            return new String[] {"", ""};
-        }
-
-        String[] parts = fullName.trim().split("\\s", 2);
-        if (parts.length == 1) {
-            return new String[] {parts[0], ""};
-        }
-        return new String[] {parts[0], parts[1]};
     }
 }

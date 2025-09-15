@@ -12,14 +12,15 @@ public class ItemServiceImpl implements ItemService {
 
 
     @Override
-    public List<Item> getItems(long userId) {
-        return itemRepository.findUserId(userId);
+    public List<ItemDto> getItems(long userId) {
+        List<Item> userItems = itemRepository.findByUserId(userId);
+        return ItemMapper.mapToItemDto(userItems);
     }
 
     @Override
-    public Item addNewItem(Long userId, Item item) {
-        item.setUserId(userId);
-        return itemRepository.save(item);
+    public ItemDto addNewItem(Long userId, ItemDto itemDto) {
+        Item item = itemRepository.save(ItemMapper.mapToItem(itemDto, userId));
+        return ItemMapper.mapToItemDto(item);
     }
 
     @Override
