@@ -4,6 +4,8 @@ import com.querydsl.core.types.dsl.BooleanExpression;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.practicum.user.User;
+import ru.practicum.user.UserRepository;
 
 import java.util.List;
 import java.util.Set;
@@ -13,6 +15,7 @@ import java.util.Set;
 @Transactional(readOnly = true)
 public class ItemServiceImpl implements ItemService {
     private final ItemRepository itemRepository;
+    private final UserRepository userRepository;
 
 
     @Override
@@ -22,9 +25,19 @@ public class ItemServiceImpl implements ItemService {
     }
 
     @Override
+    public List<ItemDto> getItems(long userId, Set<String> tags) {
+        BooleanExpression byUserId = QItem.item.userId.eq(userId);
+        BooleanExpression byAnyTag = QItem.item.tags.any().in(tags);
+        Iterable<Item> foundItems = itemRepository.findAll(byUserId.and(byAnyTag));
+        return ItemMapper.mapToItemDto(foundItems);
+    }
+
+    @Override
     @Transactional
     public ItemDto addNewItem(Long userId, ItemDto itemDto) {
-        Item item = itemRepository.save(ItemMapper.mapToItem(itemDto, userId));
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        Item item = itemRepository.save(ItemMapper.mapToItem(itemDto, user));
         return ItemMapper.mapToItemDto(item);
     }
 
@@ -32,14 +45,5 @@ public class ItemServiceImpl implements ItemService {
     @Transactional
     public void deleteItem(long userId, long itemId) {
         itemRepository.deleteByUserIdAndItemId(userId, itemId);
-    }
-
-    @Override
-    @Transactional
-    public List<ItemDto> getItems(long userId, Set<String> tags) {
-        BooleanExpression byUserId = QItem.item.userId.eq(userId);
-        BooleanExpression byAnyTag = QItem.item.tags.any().in(tags);
-        Iterable<Item> foundItems = itemRepository.findAll(byUserId.and(byAnyTag));
-        return ItemMapper.mapToItemDto(foundItems);
     }
 }
